@@ -1,0 +1,105 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #111214;
+    color: #f5f5f5;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #393a40;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #4b4d55;
+  }
+}
+
+/* Clean, document-like dark-mode prose formatting for assistant answers */
+.markdown-body {
+  @apply text-[15px] leading-7 text-[#F5F5F5];
+}
+
+.markdown-body > *:first-child {
+  margin-top: 0;
+}
+
+.markdown-body > *:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body p {
+  @apply my-3;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3 {
+  @apply mt-5 mb-2 font-semibold text-[#F5F5F5];
+}
+
+.markdown-body h1 {
+  @apply text-lg;
+}
+
+.markdown-body h2 {
+  @apply text-base;
+}
+
+.markdown-body h3 {
+  @apply text-sm;
+}
+
+.markdown-body ul {
+  @apply my-3 list-disc pl-5 space-y-1.5 text-[#E5E7EB];
+}
+
+.markdown-body ol {
+  @apply my-3 list-decimal pl-5 space-y-1.5 text-[#E5E7EB];
+}
+
+.markdown-body strong {
+  @apply font-semibold text-white;
+}
+
+.markdown-body code:not(pre code) {
+  @apply rounded-md bg-[#242529] px-1.5 py-0.5 font-mono text-xs text-indigo-300 border border-[#393A40];
+}
+
+.markdown-body pre {
+  @apply my-3.5 overflow-x-auto rounded-xl border border-[#393A40] bg-[#18191D] p-4 text-xs leading-6 text-[#F5F5F5];
+}
+
+.markdown-body blockquote {
+  @apply my-3 border-l-2 border-indigo-400 pl-3.5 italic text-[#9CA3AF];
+}
+
+.markdown-body table {
+  @apply my-3.5 w-full border-collapse text-left text-xs;
+}
+
+.markdown-body th,
+.markdown-body td {
+  @apply border border-[#393A40] px-3 py-2;
+}
+
+.markdown-body th {
+  @apply bg-[#242529] font-semibold text-[#F5F5F5];
+}
