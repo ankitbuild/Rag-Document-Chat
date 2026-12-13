@@ -1,3 +1,4 @@
+
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import { config } from "../config/env.js";
@@ -11,7 +12,7 @@ export function generateCsrfToken() {
 function getCookieOptions(httpOnly) {
   return {
     httpOnly,
-    sameSite: "lax",
+    sameSite: config.isProduction ? "none" : "lax",
     secure: config.isProduction,
     path: "/",
     maxAge: COOKIE_MAX_AGE_MS,
@@ -39,41 +40,67 @@ export function issueAuthCookies(res, user) {
 }
 
 export function clearAuthCookies(res) {
-  res.clearCookie("access_token", { path: "/", sameSite: "lax", secure: config.isProduction });
-  res.clearCookie("csrf_token", { path: "/", sameSite: "lax", secure: config.isProduction });
+  const options = {
+    path: "/",
+    sameSite: config.isProduction ? "none" : "lax",
+    secure: config.isProduction,
+  };
+
+  res.clearCookie("access_token", options);
+  res.clearCookie("csrf_token", options);
 }
 
 export function requireAuth(req, res, next) {
   const token = req.cookies?.access_token;
+
   if (!token) {
-    return res.status(401).json({ error: "Authentication required." });
+    return res.status(401).json({
+      error: "Authentication required.",
+    });
   }
 
   try {
     const payload = jwt.verify(token, config.jwtSecret);
+
     req.user = {
       id: String(payload.sub),
       email: payload.email,
       name: payload.name,
     };
+
     return next();
   } catch {
-    return res.status(401).json({ error: "Invalid or expired authentication session." });
+    return res.status(401).json({
+      error: "Invalid or expired authentication session.",
+    });
   }
 }
 
 export function verifyCsrf(req, res, next) {
   const method = req.method.toUpperCase();
-  if (method === "GET" || method === "HEAD" || method === "OPTIONS") {
+
+  if (
+    method === "GET" ||
+    method === "HEAD" ||
+    method === "OPTIONS"
+  ) {
     return next();
   }
 
-  // Login and registration establish a new session; enforce same-origin when Origin header is present.
-  if (req.path === "/api/auth/login" || req.path === "/api/auth/register") {
+  // Login and registration establish a new session.
+  // Enforce the configured frontend origin when present.
+  if (
+    req.path === "/api/auth/login" ||
+    req.path === "/api/auth/register"
+  ) {
     const origin = req.headers.origin;
+
     if (origin && origin !== config.frontendUrl) {
-      return res.status(403).json({ error: "Cross-origin request rejected." });
+      return res.status(403).json({
+        error: "Cross-origin request rejected.",
+      });
     }
+
     return next();
   }
 
@@ -81,14 +108,21 @@ export function verifyCsrf(req, res, next) {
   const headerToken = req.headers["x-csrf-token"];
 
   if (!cookieToken || typeof headerToken !== "string") {
-    return res.status(403).json({ error: "Missing CSRF protection token." });
+    return res.status(403).json({
+      error: "Missing CSRF protection token.",
+    });
   }
 
   const cookieBuf = Buffer.from(cookieToken);
   const headerBuf = Buffer.from(headerToken);
 
-  if (cookieBuf.length !== headerBuf.length || !crypto.timingSafeEqual(cookieBuf, headerBuf)) {
-    return res.status(403).json({ error: "Invalid CSRF protection token." });
+  if (
+    cookieBuf.length !== headerBuf.length ||
+    !crypto.timingSafeEqual(cookieBuf, headerBuf)
+  ) {
+    return res.status(403).json({
+      error: "Invalid CSRF protection token.",
+    });
   }
 
   return next();
